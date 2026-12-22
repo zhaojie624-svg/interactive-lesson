@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>分数的基本性质</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f5f4;color:#163739;font:clamp(16px,1.4vw,23px)/1.5 "PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1440px;margin:auto;padding:clamp(14px,3vw,42px);min-height:100vh;min-height:100svh;display:flex;gap:clamp(12px,2.3vh,26px);flex-direction:column;justify-content:center}
+header,footer,.row,.tools,.key,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,2.7vw,42px);letter-spacing:.02em}h2{font-size:clamp(19px,1.85vw,32px)}
+button{border:1px solid #c6d8d6;border-radius:12px;background:#fff;padding:10px 16px;color:#244d51;font:inherit;min-height:44px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:#127d70}button:focus-visible{outline:3px solid #efaa33;outline-offset:2px}button[aria-pressed=true],.on{background:#0a6c60;border-color:#0a6c60;color:#fff}
+.tag{display:flex;align-items:center;gap:8px;font-size:.84em;color:#1b746b;font-weight:650;letter-spacing:.06em;margin-bottom:5px}
+.tag:before{content:"";display:inline-block;width:12px;height:12px;background:linear-gradient(90deg,#138372 44%,transparent 44% 56%,#e99739 56%);border-radius:3px}
+section{background:white;border:1px solid #dae6e4;border-radius:24px;box-shadow:0 10px 40px #123f4706;overflow:hidden;flex:auto;display:flex;flex-direction:column;justify-content:space-between}
+.pad{padding:clamp(14px,2.5vw,36px)}.question{background:#e3f4ed;color:#125e53;border-radius:14px;padding:14px 20px;margin:0 clamp(14px,2.5vw,36px) clamp(14px,2.5vw,36px);min-height:3.3em}
+.chart{margin:auto 0;padding:5px clamp(18px,5vw,88px) 28px}
+.label{display:flex;align-items:center;gap:12px;font-weight:650;font-size:1.04em;margin:0 0 11px}
+.label b{margin-left:auto;font:700 1.32em/1.3 ui-monospace,monospace;color:#066f65}.label.bottom b{color:#9e5412}
+.bar{width:100%;border:2px solid #11766b;height:clamp(52px,10vh,138px);border-radius:10px;background:#e9f3f2;position:relative;overflow:hidden}
+.fill{height:100%;width:50%;background:#32aa95}
+.lower{border-color:#aa661b;background:#fff3df}.lower .fill{background:repeating-linear-gradient(115deg,#f8b154 0 8px,#ffbf6c 8px 13px)}
+.bar i{width:2px;top:0;bottom:0;position:absolute;background:#234447;transform:translateX(-50%)}
+.gap{height:clamp(52px,9vh,108px);display:flex;align-items:end;position:relative}
+.gap .label{width:100%}.gap:after{content:"";position:absolute;left:50%;height:100%;border-left:2px dashed #718687;transform:translateX(-1px)}
+#state{font-size:.88em;color:#486360}.tools small{font-weight:600}
+@media(max-width:680px){main{gap:14px}header{gap:12px}.actions,.tools{gap:6px}button{font-size:15px;padding:8px 11px}section{border-radius:18px}.row{gap:12px}.chart{padding:10px 16px 20px}.question{padding:12px 14px}.tools small{font-size:14px}.gap{height:70px}.bar{height:64px}footer{justify-content:flex-end}#state{margin-right:auto}.label{font-size:15px}}
+@media(max-height:580px) and (min-width:681px){main{padding:10px 18px;gap:6px}.tag{display:none}.pad{padding:10px 20px}.chart{padding:0 38px 12px}.bar{height:42px}.gap{height:44px}.question{min-height:0;margin:0 18px 12px;padding:8px 15px}.label{margin-bottom:3px}}
+</style></head>
+<body>
+<main>
+<header><div><div class="tag">小学数学　/　观察与推理</div><h1>分数的基本性质</h1></div>
+<div class="actions"><button id="labels">显示分数</button><button id="reset">重置</button><button id="full">全屏</button></div></header>
+<section>
+<div class="pad row"><h2>分得更细，涂色的部分会变吗？</h2>
+<div class="tools"><small>把下面每份再分成</small><div id="steps" class="actions"><button data-n="1" aria-pressed="true">1 份</button><button data-n="2">2 份</button><button data-n="3">3 份</button><button data-n="4">4 份</button></div></div></div>
+<div class="chart">
+<div class="label">原来的纸条<b id="one"></b></div>
+<div class="bar" role="img" aria-label="上面纸条平均分成两份，左边一份涂色"><div class="fill"></div><i style="left:50%"></i></div>
+<div class="gap"><div class="label bottom">重新等分<b id="two"></b></div></div>
+<div class="bar lower" id="strip" role="img"><div class="fill"></div><i style="left:50%"></i></div>
+</div>
+<div class="question" id="ask" aria-live="polite">两条纸条一样长。选择一种分法，再比较两条纸条的涂色范围。</div>
+</section>
+<footer><div class="key"><button class="on" id="play">自动演示</button><button id="answer">核对发现</button></div><span id="state">手动观察</span><div data-lesson-feedback-slot></div></footer>
+</main>
+<noscript>请下载 HTML 后使用支持脚本的浏览器打开，聊天窗口的预览可能无法操作。</noscript>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let n=1,show=false,answer=false,playing=false,modal=false,rem=0,last=0;
+function render(){
+ const bar=$('strip');bar.querySelectorAll('i').forEach(i=>i.remove());
+ for(let j=1;j<2*n;j++){const i=document.createElement('i');i.style.left=(50*j/n)+'%';bar.append(i)}
+ bar.setAttribute('aria-label','下面纸条平均分成'+(n*2)+'份，左边'+n+'份涂色');
+ $('steps').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.n)===n)));
+ $('one').textContent=show?'1 / 2':'';$('two').textContent=show?n+' / '+(2*n):'';
+ $('labels').textContent=show?'隐藏分数':'显示分数';$('answer').textContent=answer?'继续观察':'核对发现';
+ $('ask').textContent=answer?(n===1?'选 2、3 或 4 份，观察分子和分母如何一起变化。':'1/2 = '+n+'/'+(2*n)+'。分子和分母都乘 '+n+'，涂色的长度没有改变。'):n===1?'两条纸条一样长。选择一种分法，再比较两条纸条的涂色范围。':'沿着虚线看一看。下面共分成几份？涂色的有几份？';
+ $('play').textContent=playing?'暂停':rem?'继续演示':'自动演示';$('state').textContent=playing?'每 3 秒换一种分法':rem?'已暂停':'手动观察';
+}
+function step(k){n=k;playing=false;answer=false;rem=0;render()}
+function toggle(){playing=!playing;if(playing){answer=false;last=performance.now()}else{rem=Math.max(1,rem)}render()}
+$('steps').onclick=e=>{if(e.target.dataset.n)step(+e.target.dataset.n)};
+$('reset').onclick=()=>{show=false;step(1)};
+$('labels').onclick=()=>{show=!show;if(!show)answer=false;render()};
+$('answer').onclick=()=>{if(playing)toggle();answer=!answer;show=answer;render()};
+$('play').onclick=toggle;
+if(!document.fullscreenEnabled)$('full').hidden=true;
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('state').textContent='请用浏览器菜单全屏'}};
+document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'退出全屏':'全屏'};
+document.addEventListener('lesson-feedback',e=>{modal=e.detail.open;last=performance.now()});
+document.addEventListener('visibilitychange',()=>{last=performance.now()});
+document.addEventListener('keydown',e=>{if(modal||e.target.closest('button,input,textarea,select,lesson-suggestion')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key===' '){e.preventDefault();toggle()}if(e.key==='ArrowRight')step(n%4+1);if(e.key==='ArrowLeft')step((n+2)%4+1)});
+function frame(t){if(playing&&!modal&&!document.hidden){rem+=Math.max(0,t-last);if(rem>=3000){rem=0;n=n%4+1;render()}}last=t;requestAnimationFrame(frame)}
+render();requestAnimationFrame(frame);
+})();
+</script>
+
+<!-- lesson:feedback:start -->
+<lesson-suggestion id="lesson-suggestion"></lesson-suggestion>
+<script type="application/json" id="lesson-info">{"product":"互动课件设计师","version":"0.1.0","formUrl":"https://x6st9l8g.jsjform.com/f/rGBU8E","wechat":"","id":"K-4783A19D65","title":"分数的基本性质","subject":"数学","grade":"小学","revision":"1.1"}</script>
+<script>
+(function(){
+ const host=document.getElementById('lesson-suggestion'), cfg=JSON.parse(document.getElementById('lesson-info').textContent);
+ const slot=document.querySelector('[data-lesson-feedback-slot]');
+ if(slot) slot.append(host);
+ const root=host.attachShadow({mode:'open'});
+ root.innerHTML=`<style>
+ :host{all:initial;display:inline-block;line-height:1;vertical-align:middle}
+ :host([floating]){position:fixed;z-index:1050;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom))}
+ *{box-sizing:border-box;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+ button,a{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 13px;min-height:42px;line-height:1.3;font-size:15px;font-weight:600;color:#07675e;cursor:pointer;background:white;border:1px solid #afd4cf;border-radius:12px;text-decoration:none;white-space:nowrap}
+ button:hover,a:hover{background:#e0f6f0}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #eea425;outline-offset:2px}
+ #open{box-shadow:0 3px 12px #092d3710}dialog{width:min(480px,94vw);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(16px,4vw,26px);border:none;margin:auto;border-radius:21px;box-shadow:0 20px 70px #072d3540;color:#173648;line-height:1.55;background:#fff;font-size:16px}
+ dialog::backdrop{background:#0a283b88}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+ h2{font-size:21px;margin:0 auto 0 0}p{margin:11px 0;font-size:15px;overflow-wrap:anywhere}#meta,small{font-size:13px;color:#486474;display:block;overflow-wrap:anywhere}
+ textarea{width:100%;resize:vertical;font-size:16px;color:#173648;line-height:1.5;padding:10px;border:1px solid #8bb8b1;border-radius:10px;margin:6px 0}
+ .solid{background:#076d63;color:white}.solid:hover{background:#09534b}#status{color:#06685d;min-height:24px;font-size:14px}
+ img{display:block;width:222px;max-width:90%;margin:auto}#online{text-align:center;background:#f0f8f6;border-radius:12px;padding:12px;margin:12px 0}
+ [hidden]{display:none!important}@media(max-width:600px){#open{padding:6px 9px;font-size:14px}#open svg{display:none}}
+ @media print{:host{display:none!important}}
+ </style><button id="open" type="button" aria-haspopup="dialog"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 4h16v12H10l-6 5zM8 8h8M8 12h5"/></svg>我想改一改</button>
+ <dialog aria-labelledby="caption"><div class="row"><h2 id="caption">您希望这节课怎么改？</h2><button id="close">关闭</button></div>
+ <p id="meta"></p><div id="online" hidden><img alt="扫码打开意见表单"><p>扫码或点下方按钮，向「教师共创计划」提交建议。无需添加好友。</p><a class="solid" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">打开反馈表单</a> <button id="link">复制链接</button></div>
+ <p id="notice"></p><label for="memo">记录一条建议</label>
+ <textarea id="memo" rows="3" maxlength="1600" placeholder="哪一步最难讲清？希望画面或操作怎样调整？"></textarea>
+ <div class="row"><button class="solid" id="copy">复制建议</button><button id="save">保存文本</button><button id="clear">清空</button></div>
+ <div role="status" id="status"></div><small>数据安全 · 草稿仅保留在当前页面，不自动发送。请勿填写学生姓名或个人信息。</small>
+ <p id="contact" hidden><span></span> <button id="wechat">复制微信号</button></p></dialog>`;
+ const el=s=>root.querySelector(s),d=el('dialog'),m=el('#memo'),say=s=>el('#status').textContent=s;
+ if(!slot)host.setAttribute('floating','');
+ const info=[cfg.title,cfg.subject,cfg.grade,'课件 '+cfg.revision,cfg.product+' '+cfg.version,cfg.id].filter(Boolean).join(' · ');
+ el('#meta').textContent=info;
+ el('#notice').textContent=cfg.formUrl?'填写时需要联网。下方草稿可复制到表单的「具体想法」一栏。':'当前为离线反馈。请复制或保存建议，发给提供课件的老师或开发者。';
+ function notify(open){document.dispatchEvent(new CustomEvent('lesson-feedback',{detail:{open}}))}
+ el('#open').onclick=()=>{if(d.open)return;say('');d.showModal();notify(true)};
+ d.onclose=()=>notify(false);el('#close').onclick=()=>d.close();
+ d.addEventListener('keydown',e=>e.stopPropagation());
+ const note=()=>info+'\n'+m.value.trim();
+ async function copy(text){
+   try{await navigator.clipboard.writeText(text);say('已复制，请自行转交。')}
+   catch{const b=document.createElement('textarea');b.value=text;d.append(b);b.select();let ok=false;try{ok=document.execCommand('copy')}catch{}b.remove();say(ok?'已复制，请自行转交。':'请手动复制或保存为文本。');if(!ok){m.focus();m.select()}}
+ }
+ el('#copy').onclick=()=>m.value.trim()?copy(note()):say('请先写下建议。');
+ el('#clear').onclick=()=>{m.value='';say('已清空当前草稿。')};
+ el('#save').onclick=()=>{if(!m.value.trim())return say('请先写下建议。');const a=document.createElement('a');const u=URL.createObjectURL(new Blob(['\uFEFF',note()],{type:'text/plain;charset=utf-8'}));a.href=u;a.download='课件建议-'+cfg.id+'.txt';d.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);say('已请求保存到本机，未发送。')};
+ if(cfg.formUrl){el('#online').hidden=false;el('a').href=cfg.formUrl;el('img').src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyIgdmlld0JveD0iMCAwIDM3IDM3Ij48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik00IDRoMXYxaC0xek01IDRoMXYxaC0xek02IDRoMXYxaC0xek03IDRoMXYxaC0xek04IDRoMXYxaC0xek05IDRoMXYxaC0xek0xMCA0aDF2MWgtMXpNMTIgNGgxdjFoLTF6TTEzIDRoMXYxaC0xek0xNCA0aDF2MWgtMXpNMTYgNGgxdjFoLTF6TTE5IDRoMXYxaC0xek0yMCA0aDF2MWgtMXpNMjMgNGgxdjFoLTF6TTI0IDRoMXYxaC0xek0yNiA0aDF2MWgtMXpNMjcgNGgxdjFoLTF6TTI4IDRoMXYxaC0xek0yOSA0aDF2MWgtMXpNMzAgNGgxdjFoLTF6TTMxIDRoMXYxaC0xek0zMiA0aDF2MWgtMXpNNCA1aDF2MWgtMXpNMTAgNWgxdjFoLTF6TTEyIDVoMXYxaC0xek0xMyA1aDF2MWgtMXpNMTQgNWgxdjFoLTF6TTE1IDVoMXYxaC0xek0xNiA1aDF2MWgtMXpNMjYgNWgxdjFoLTF6TTMyIDVoMXYxaC0xek00IDZoMXYxaC0xek02IDZoMXYxaC0xek03IDZoMXYxaC0xek04IDZoMXYxaC0xek0xMCA2aDF2MWgtMXpNMTUgNmgxdjFoLTF6TTE3IDZoMXYxaC0xek0xOCA2aDF2MWgtMXpNMjAgNmgxdjFoLTF6TTI0IDZoMXYxaC0xek0yNiA2aDF2MWgtMXpNMjggNmgxdjFoLTF6TTI5IDZoMXYxaC0xek0zMCA2aDF2MWgtMXpNMzIgNmgxdjFoLTF6TTQgN2gxdjFoLTF6TTYgN2gxdjFoLTF6TTcgN2gxdjFoLTF6TTggN2gxdjFoLTF6TTEwIDdoMXYxaC0xek0xMiA3aDF2MWgtMXpNMTMgN2gxdjFoLTF6TTIwIDdoMXYxaC0xek0yMSA3aDF2MWgtMXpNMjMgN2gxdjFoLTF6TTI2IDdoMXYxaC0xek0yOCA3aDF2MWgtMXpNMjkgN2gxdjFoLTF6TTMwIDdoMXYxaC0xek0zMiA3aDF2MWgtMXpNNCA4aDF2MWgtMXpNNiA4aDF2MWgtMXpNNyA4aDF2MWgtMXpNOCA4aDF2MWgtMXpNMTAgOGgxdjFoLTF6TTE2IDhoMXYxaC0xek0xNyA4aDF2MWgtMXpNMTggOGgxdjFoLTF6TTE5IDhoMXYxaC0xek0yMyA4aDF2MWgtMXpNMjYgOGgxdjFoLTF6TTI4IDhoMXYxaC0xek0yOSA4aDF2MWgtMXpNMzAgOGgxdjFoLTF6TTMyIDhoMXYxaC0xek00IDloMXYxaC0xek0xMCA5aDF2MWgtMXpNMTUgOWgxdjFoLTF6TTE4IDloMXYxaC0xek0yMiA5aDF2MWgtMXpNMjMgOWgxdjFoLTF6TTI2IDloMXYxaC0xek0zMiA5aDF2MWgtMXpNNCAxMGgxdjFoLTF6TTUgMTBoMXYxaC0xek02IDEwaDF2MWgtMXpNNyAxMGgxdjFoLTF6TTggMTBoMXYxaC0xek05IDEwaDF2MWgtMXpNMTAgMTBoMXYxaC0xek0xMiAxMGgxdjFoLTF6TTE0IDEwaDF2MWgtMXpNMTYgMTBoMXYxaC0xek0xOCAxMGgxdjFoLTF6TTIwIDEwaDF2MWgtMXpNMjIgMTBoMXYxaC0xek0yNCAxMGgxdjFoLTF6TTI2IDEwaDF2MWgtMXpNMjcgMTBoMXYxaC0xek0yOCAxMGgxdjFoLTF6TTI5IDEwaDF2MWgtMXpNMzAgMTBoMXYxaC0xek0zMSAxMGgxdjFoLTF6TTMyIDEwaDF2MWgtMXpNMTIgMTFoMXYxaC0xek0xMyAxMWgxdjFoLTF6TTE1IDExaDF2MWgtMXpNMTcgMTFoMXYxaC0xek0xOCAxMWgxdjFoLTF6TTIwIDExaDF2MWgtMXpNMjEgMTFoMXYxaC0xek0yMiAxMWgxdjFoLTF6TTIzIDExaDF2MWgtMXpNNCAxMmgxdjFoLTF6TTYgMTJoMXYxaC0xek03IDEyaDF2MWgtMXpNOSAxMmgxdjFoLTF6TTEwIDEyaDF2MWgtMXpNMTEgMTJoMXYxaC0xek0xMyAxMmgxdjFoLTF6TTE2IDEyaDF2MWgtMXpNMTcgMTJoMXYxaC0xek0xOCAxMmgxdjFoLTF6TTIxIDEyaDF2MWgtMXpNMjMgMTJoMXYxaC0xek0yNiAxMmgxdjFoLTF6TTI5IDEyaDF2MWgtMXpNMzEgMTJoMXYxaC0xek0zMiAxMmgxdjFoLTF6TTYgMTNoMXYxaC0xek05IDEzaDF2MWgtMXpNMTEgMTNoMXYxaC0xek0xMiAxM2gxdjFoLTF6TTEzIDEzaDF2MWgtMXpNMTUgMTNoMXYxaC0xek0xOSAxM2gxdjFoLTF6TTIwIDEzaDF2MWgtMXpNMjEgMTNoMXYxaC0xek0yMiAxM2gxdjFoLTF6TTIzIDEzaDF2MWgtMXpNMjQgMTNoMXYxaC0xek0yNiAxM2gxdjFoLTF6TTI4IDEzaDF2MWgtMXpNMzIgMTNoMXYxaC0xek01IDE0aDF2MWgtMXpNNiAxNGgxdjFoLTF6TTEwIDE0aDF2MWgtMXpNMTIgMTRoMXYxaC0xek0xMyAxNGgxdjFoLTF6TTE0IDE0aDF2MWgtMXpNMTggMTRoMXYxaC0xek0yMiAxNGgxdjFoLTF6TTI0IDE0aDF2MWgtMXpNMjYgMTRoMXYxaC0xek0yNyAxNGgxdjFoLTF6TTMwIDE0aDF2MWgtMXpNMzEgMTRoMXYxaC0xek01IDE1aDF2MWgtMXpNNiAxNWgxdjFoLTF6TTcgMTVoMXYxaC0xek0xNSAxNWgxdjFoLTF6TTE2IDE1aDF2MWgtMXpNMTcgMTVoMXYxaC0xek0xOCAxNWgxdjFoLTF6TTE5IDE1aDF2MWgtMXpNMjAgMTVoMXYxaC0xek0yNSAxNWgxdjFoLTF6TTI2IDE1aDF2MWgtMXpNMjcgMTVoMXYxaC0xek0zMiAxNWgxdjFoLTF6TTcgMTZoMXYxaC0xek0xMCAxNmgxdjFoLTF6TTEyIDE2aDF2MWgtMXpNMTMgMTZoMXYxaC0xek0xNCAxNmgxdjFoLTF6TTE1IDE2aDF2MWgtMXpNMTYgMTZoMXYxaC0xek0xOSAxNmgxdjFoLTF6TTIxIDE2aDF2MWgtMXpNMjMgMTZoMXYxaC0xek0yNyAxNmgxdjFoLTF6TTI5IDE2aDF2MWgtMXpNMzAgMTZoMXYxaC0xek00IDE3aDF2MWgtMXpNNyAxN2gxdjFoLTF6TTEyIDE3aDF2MWgtMXpNMTQgMTdoMXYxaC0xek0xNSAxN2gxdjFoLTF6TTE3IDE3aDF2MWgtMXpNMjAgMTdoMXYxaC0xek0yMSAxN2gxdjFoLTF6TTIzIDE3aDF2MWgtMXpNMjYgMTdoMXYxaC0xek0zMCAxN2gxdjFoLTF6TTMxIDE3aDF2MWgtMXpNMzIgMTdoMXYxaC0xek01IDE4aDF2MWgtMXpNNiAxOGgxdjFoLTF6TTcgMThoMXYxaC0xek0xMCAxOGgxdjFoLTF6TTExIDE4aDF2MWgtMXpNMTMgMThoMXYxaC0xek0xNSAxOGgxdjFoLTF6TTE4IDE4aDF2MWgtMXpNMjEgMThoMXYxaC0xek0yMyAxOGgxdjFoLTF6TTI0IDE4aDF2MWgtMXpNMjUgMThoMXYxaC0xek0yNyAxOGgxdjFoLTF6TTI4IDE4aDF2MWgtMXpNMzAgMThoMXYxaC0xek0zMSAxOGgxdjFoLTF6TTMyIDE4aDF2MWgtMXpNNiAxOWgxdjFoLTF6TTggMTloMXYxaC0xek0xMiAxOWgxdjFoLTF6TTE0IDE5aDF2MWgtMXpNMTUgMTloMXYxaC0xek0xNiAxOWgxdjFoLTF6TTE3IDE5aDF2MWgtMXpNMjAgMTloMXYxaC0xek0yMyAxOWgxdjFoLTF6TTI1IDE5aDF2MWgtMXpNMjggMTloMXYxaC0xek0zMSAxOWgxdjFoLTF6TTggMjBoMXYxaC0xek05IDIwaDF2MWgtMXpNMTAgMjBoMXYxaC0xek0xMSAyMGgxdjFoLTF6TTIyIDIwaDF2MWgtMXpNMjggMjBoMXYxaC0xek0yOSAyMGgxdjFoLTF6TTMxIDIwaDF2MWgtMXpNOCAyMWgxdjFoLTF6TTEzIDIxaDF2MWgtMXpNMTUgMjFoMXYxaC0xek0xNyAyMWgxdjFoLTF6TTIxIDIxaDF2MWgtMXpNMjQgMjFoMXYxaC0xek0yNSAyMWgxdjFoLTF6TTI3IDIxaDF2MWgtMXpNMjkgMjFoMXYxaC0xek0zMCAyMWgxdjFoLTF6TTMxIDIxaDF2MWgtMXpNNCAyMmgxdjFoLTF6TTkgMjJoMXYxaC0xek0xMCAyMmgxdjFoLTF6TTExIDIyaDF2MWgtMXpNMTMgMjJoMXYxaC0xek0xOSAyMmgxdjFoLTF6TTIxIDIyaDF2MWgtMXpNMjUgMjJoMXYxaC0xek0yNiAyMmgxdjFoLTF6TTMwIDIyaDF2MWgtMXpNNiAyM2gxdjFoLTF6TTcgMjNoMXYxaC0xek04IDIzaDF2MWgtMXpNOSAyM2gxdjFoLTF6TTExIDIzaDF2MWgtMXpNMTIgMjNoMXYxaC0xek0xMyAyM2gxdjFoLTF6TTE0IDIzaDF2MWgtMXpNMTYgMjNoMXYxaC0xek0xOSAyM2gxdjFoLTF6TTIxIDIzaDF2MWgtMXpNMjIgMjNoMXYxaC0xek0yMyAyM2gxdjFoLTF6TTI0IDIzaDF2MWgtMXpNMzAgMjNoMXYxaC0xek01IDI0aDF2MWgtMXpNMTAgMjRoMXYxaC0xek0xMSAyNGgxdjFoLTF6TTE1IDI0aDF2MWgtMXpNMTcgMjRoMXYxaC0xek0yMSAyNGgxdjFoLTF6TTIyIDI0aDF2MWgtMXpNMjQgMjRoMXYxaC0xek0yNSAyNGgxdjFoLTF6TTI2IDI0aDF2MWgtMXpNMjcgMjRoMXYxaC0xek0yOCAyNGgxdjFoLTF6TTI5IDI0aDF2MWgtMXpNMzAgMjRoMXYxaC0xek0xMiAyNWgxdjFoLTF6TTE1IDI1aDF2MWgtMXpNMTcgMjVoMXYxaC0xek0xOCAyNWgxdjFoLTF6TTIwIDI1aDF2MWgtMXpNMjEgMjVoMXYxaC0xek0yMiAyNWgxdjFoLTF6TTI0IDI1aDF2MWgtMXpNMjggMjVoMXYxaC0xek0yOSAyNWgxdjFoLTF6TTMwIDI1aDF2MWgtMXpNMzEgMjVoMXYxaC0xek0zMiAyNWgxdjFoLTF6TTQgMjZoMXYxaC0xek01IDI2aDF2MWgtMXpNNiAyNmgxdjFoLTF6TTcgMjZoMXYxaC0xek04IDI2aDF2MWgtMXpNOSAyNmgxdjFoLTF6TTEwIDI2aDF2MWgtMXpNMTIgMjZoMXYxaC0xek0xMyAyNmgxdjFoLTF6TTE1IDI2aDF2MWgtMXpNMTYgMjZoMXYxaC0xek0xNyAyNmgxdjFoLTF6TTIwIDI2aDF2MWgtMXpNMjEgMjZoMXYxaC0xek0yMiAyNmgxdjFoLTF6TTIzIDI2aDF2MWgtMXpNMjQgMjZoMXYxaC0xek0yNiAyNmgxdjFoLTF6TTI4IDI2aDF2MWgtMXpNMjkgMjZoMXYxaC0xek0zMSAyNmgxdjFoLTF6TTQgMjdoMXYxaC0xek0xMCAyN2gxdjFoLTF6TTEyIDI3aDF2MWgtMXpNMTQgMjdoMXYxaC0xek0xNiAyN2gxdjFoLTF6TTE5IDI3aDF2MWgtMXpNMjIgMjdoMXYxaC0xek0yNCAyN2gxdjFoLTF6TTI4IDI3aDF2MWgtMXpNMjkgMjdoMXYxaC0xek0zMSAyN2gxdjFoLTF6TTMyIDI3aDF2MWgtMXpNNCAyOGgxdjFoLTF6TTYgMjhoMXYxaC0xek03IDI4aDF2MWgtMXpNOCAyOGgxdjFoLTF6TTEwIDI4aDF2MWgtMXpNMTQgMjhoMXYxaC0xek0xOCAyOGgxdjFoLTF6TTIxIDI4aDF2MWgtMXpNMjIgMjhoMXYxaC0xek0yNCAyOGgxdjFoLTF6TTI1IDI4aDF2MWgtMXpNMjYgMjhoMXYxaC0xek0yNyAyOGgxdjFoLTF6TTI4IDI4aDF2MWgtMXpNMzAgMjhoMXYxaC0xek00IDI5aDF2MWgtMXpNNiAyOWgxdjFoLTF6TTcgMjloMXYxaC0xek04IDI5aDF2MWgtMXpNMTAgMjloMXYxaC0xek0xMiAyOWgxdjFoLTF6TTE0IDI5aDF2MWgtMXpNMTcgMjloMXYxaC0xek0xOCAyOWgxdjFoLTF6TTE5IDI5aDF2MWgtMXpNMjUgMjloMXYxaC0xek0yOCAyOWgxdjFoLTF6TTI5IDI5aDF2MWgtMXpNMzIgMjloMXYxaC0xek00IDMwaDF2MWgtMXpNNiAzMGgxdjFoLTF6TTcgMzBoMXYxaC0xek04IDMwaDF2MWgtMXpNMTAgMzBoMXYxaC0xek0xMiAzMGgxdjFoLTF6TTE1IDMwaDF2MWgtMXpNMTcgMzBoMXYxaC0xek0yMCAzMGgxdjFoLTF6TTIxIDMwaDF2MWgtMXpNMjIgMzBoMXYxaC0xek0yNCAzMGgxdjFoLTF6TTMwIDMwaDF2MWgtMXpNMzIgMzBoMXYxaC0xek00IDMxaDF2MWgtMXpNMTAgMzFoMXYxaC0xek0xMyAzMWgxdjFoLTF6TTE1IDMxaDF2MWgtMXpNMTggMzFoMXYxaC0xek0yMCAzMWgxdjFoLTF6TTI0IDMxaDF2MWgtMXpNMjggMzFoMXYxaC0xek0yOSAzMWgxdjFoLTF6TTMxIDMxaDF2MWgtMXpNNCAzMmgxdjFoLTF6TTUgMzJoMXYxaC0xek02IDMyaDF2MWgtMXpNNyAzMmgxdjFoLTF6TTggMzJoMXYxaC0xek05IDMyaDF2MWgtMXpNMTAgMzJoMXYxaC0xek0xMiAzMmgxdjFoLTF6TTE0IDMyaDF2MWgtMXpNMTUgMzJoMXYxaC0xek0xOCAzMmgxdjFoLTF6TTIyIDMyaDF2MWgtMXpNMjQgMzJoMXYxaC0xek0yNSAzMmgxdjFoLTF6TTI2IDMyaDF2MWgtMXpNMjcgMzJoMXYxaC0xek0yOCAzMmgxdjFoLTF6TTI5IDMyaDF2MWgtMXpNMzEgMzJoMXYxaC0xeiIvPjwvc3ZnPg==';el('#link').onclick=()=>copy(cfg.formUrl)}
+ if(cfg.wechat){el('#contact').hidden=false;el('#contact span').textContent='开发者微信　'+cfg.wechat;el('#wechat').onclick=()=>copy(cfg.wechat)}
+})();
+</script>
+<!-- lesson:feedback:end -->
+</body></html>
